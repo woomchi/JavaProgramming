@@ -10,6 +10,9 @@ Please be very careful.
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.StringTokenizer;
 
 /*
@@ -33,43 +36,84 @@ class Solution {
 		 */
 		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
-		//Scanner sc = new Scanner(new FileInputStream("input.txt"));
-
 		int T = Integer.parseInt(br.readLine());
 		for(int test_case = 0; test_case < T; test_case++) {
 
-			int N = Integer.parseInt(br.readLine());
-			int [] ware = new int[N];
-			StringTokenizer st = new StringTokenizer(br.readLine());
-			for(int i = 0 ; i < N ; i++){
-				ware[i] = Integer.parseInt(st.nextToken());
-			}
-
-			// Answer = 0;
 			/////////////////////////////////////////////////////////////////////////////////////////////
 			/*
-			   Implement your algorithm here.
-			   The answer to the case will be stored in variable Answer.
-			 */
+			Implement your algorithm here.
+			The answer to the case will be stored in variable Answer.
+			*/
 			/////////////////////////////////////////////////////////////////////////////////////////////
 			
-			// 최소 위험도 : 세 창고 중 두 바깥 두 창고와의 거리가 가장 짧은 곳
-			int minDanger = Integer.MAX_VALUE;
-			for(int i = 0 ; i < N-2 ; i++){
-				minDanger = Math.min(minDanger, (ware[i+2]-ware[i])/2);
-			}
+			// 원소
+			int N = Integer.parseInt(br.readLine());
+			StringTokenizer st = new StringTokenizer(br.readLine());
+			
+			// 증가 상태일 때 i+1번째 원소가 i번째 원소보다 작으면
+			// 감소 상태일 때 i+1번째 원소가 i번째 원소보다 크면
+			List<List<Long>> bucket = new ArrayList<>();
+			long sum = 0;
 
-			// 최대 위험도 : 각 창고 중 가장 높은 위험도
-			int maxDanger = Integer.MIN_VALUE;
-			// 양 끝 창고 위험도 비교
-			maxDanger = Math.max(ware[2]-ware[0], ware[N-1]-ware[N-3]);
-			for(int i = 1 ; i < N-3 ; i++){
-				maxDanger = Math.max(maxDanger, ware[i+1]-ware[i]);
+			if(N == 1){
+				sum = 0;
+			}else if(N == 2){				
+				sum += Math.abs(Long.parseLong(st.nextToken())-Long.parseLong(st.nextToken()));
+			}else{
+				int index = -1;
+				boolean isChanged = false;
+				boolean isIncrement = false;
+				long element = -1;
+				for(int i = 0 ; i < N ; i++){
+					if(bucket.size() == 0 ){
+						index += 1;
+						bucket.add(new ArrayList<>());
+						long element1 = Long.parseLong(st.nextToken());
+						long element2 = Long.parseLong(st.nextToken());
+						bucket.get(index).add(element1);
+						bucket.get(index).add(element2);
+						if(element1 < element2){
+							isIncrement = true;
+						}
+						i += 1;
+					}else if(isChanged){
+						isChanged = false;
+						index += 1;
+						bucket.add(new ArrayList<>());
+						bucket.get(index).add(element);
+						if(i >= N)	break;
+						long elementTemp = Long.parseLong(st.nextToken());
+						bucket.get(index).add(elementTemp);
+						if(element < elementTemp){
+							isIncrement = true;
+						}
+					}else{
+						element = Long.parseLong(st.nextToken());
+						if(isIncrement){
+							if(bucket.get(index).get(bucket.get(index).size()-1) > element){
+								// 증가 -> 감소 전환
+								isChanged = true;
+							}else{
+								bucket.get(index).add(element);
+							}
+						}else{
+							if(bucket.get(index).get(bucket.get(index).size()-1) < element){
+								// 감소 -> 증가 전환
+								isChanged = true;
+							}else{
+								bucket.get(index).add(element);
+							}
+						}
+					}
+				}
+				for(int i = 0 ; i <= index ; i++){	// index == 버켓 수
+					sum += (Collections.max(bucket.get(i)) - Collections.min(bucket.get(i)));
+				}			
 			}
-
+			
 			// Print the answer to standard output(screen).
 			System.out.println("Case #"+(test_case+1));
-			System.out.println(maxDanger+" "+minDanger);
+			System.out.println(sum);
 		}
 	}
 }
